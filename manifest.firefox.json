@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "Anime song search",
+  "version": "1.5.0",
+  "description": "Shows the openings and endings of the anime you are looking at, with YouTube links, and shares them in a community songs database.",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "action": {
+    "default_title": "Anime song search",
+    "default_popup": "popup.html",
+    "default_icon": "icon.png"
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://graphql.anilist.co/*",
+    "https://anilist.co/*",
+    "https://myanimelist.net/*",
+    "https://api.aniskip.com/*",
+    "https://anisongdb.com/*",
+    "https://www.youtube.com/*",
+    "https://api.audd.io/*",
+    "https://*.acrcloud.com/*",
+    "https://ycqkuszusmaivnjydocw.supabase.co/*",
+    "https://*/*"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "anime-song-search@naluks",
+      "strict_min_version": "128.0"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*"
+      ],
+      "js": [
+        "chapters-main.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*/*"
+      ],
+      "js": [
+        "chapters-page.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

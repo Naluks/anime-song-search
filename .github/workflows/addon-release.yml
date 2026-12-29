@@ -1,0 +1,48 @@
+name: Browser add-on release
+
+# Builds the add-on zips and publishes them as a release, so the README can offer a one-click download.
+# Runs when the add-on changes, or by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.js"
+      - "*.html"
+      - "*.css"
+      - "manifest*.json"
+      - "icon.png"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the zips
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          FILES="background.js lib.js listen.js site.js chapters-main.js chapters-page.js popup.js popup.html popup.css icon.png"
+          rm -rf build && mkdir -p build/anime-song-search
+          cp $FILES manifest.json build/anime-song-search/
+          (cd build && zip -qr ../anime-song-search.zip anime-song-search)
+          # the Firefox build: same files, the Firefox manifest
+          rm -rf buildff && mkdir -p buildff/anime-song-search-firefox
+          cp $FILES buildff/anime-song-search-firefox/
+          cp manifest.firefox.json buildff/anime-song-search-firefox/manifest.json
+          (cd buildff && zip -qr ../anime-song-search-firefox.zip anime-song-search-firefox)
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" anime-song-search.zip anime-song-search-firefox.zip --clobber
+            gh release edit "$TAG" --latest
+          else
+            gh release create "$TAG" anime-song-search.zip anime-song-search-firefox.zip --title "Anime song search $VERSION" \
+              --notes "Chrome, Brave, Edge: download **anime-song-search.zip**, extract it, open the extensions page, turn on Developer mode and choose **Load unpacked** on the extracted folder. Firefox: download **anime-song-search-firefox.zip**, extract it, open about:debugging, This Firefox, Load Temporary Add-on, and pick manifest.json inside the folder." --latest
+          fi
