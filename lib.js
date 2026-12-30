@@ -24,7 +24,34 @@ export const DEFAULTS = {
     showEps: false,     // show which episodes a song plays in
     hideEdSame: false,  // hide an ending that is the same song as an opening
     titleLang: "english", // how an anime's name is shown: "english", "romaji" or "native" (Japanese letters)
+    hideName: false,      // hide the name box at the top of the popup (it stays in Settings)
     searchMode: "anime",  // what the search box looks for: "anime", "song", "artist" or "both" (song or artist)
+}
+
+// ------------------------------------------------------------ edition and updates
+// which copy of the add-on this is: where its website and its GitHub page are (the update notice links there)
+export const EDITION = {
+    repo: "Naluks/anime-song-search",
+    site: "https://naluks.github.io/anime-song-search/",
+    manifest: "https://raw.githubusercontent.com/Naluks/anime-song-search/main/manifest.json",
+}
+export function newer(a, b) {
+    const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number)
+    for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 }
+    return false
+}
+// the newest version on GitHub, asked at most every 6 hours; "" when it cannot be read
+export async function latestVersion() {
+    const c = await load("update", null)
+    if (c && Date.now() - c.at < 6 * 3600 * 1000) return c.v || ""
+    let v = ""
+    try {
+        const r = await fetch(EDITION.manifest, { cache: "no-store" })
+        if (r.ok) v = clean((await r.json()).version)
+    }
+    catch (e) {}
+    if (v) await save("update", { at: Date.now(), v: v })
+    return v
 }
 
 // ------------------------------------------------------------ storage

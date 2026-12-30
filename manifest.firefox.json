@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Anime song search",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Shows the openings and endings of the anime you are looking at, with YouTube links, and shares them in a community songs database.",
   "icons": {
     "16": "icon.png",
@@ -34,6 +34,7 @@
     "https://api.audd.io/*",
     "https://*.acrcloud.com/*",
     "https://ycqkuszusmaivnjydocw.supabase.co/*",
+    "https://raw.githubusercontent.com/*",
     "https://*/*"
   ],
   "browser_specific_settings": {

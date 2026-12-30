@@ -136,3 +136,24 @@ revoke all on function public.purge_song(bigint, text) from public, anon;
 -- A searchable text copy of every saved song list.
 -- ------------------------------------------------------------------
 alter table public.song_lists add column if not exists songs_text text generated always as (lower(themes::text)) stored;
+
+-- ---------------------------------------------------------------------------
+-- Visitor count on the websites (unique visitors + visits). Safe to run again.
+-- Each browser sends a random anonymous id once per session; nothing else is stored.
+-- The tables can only be added to by the sites; the numbers are read through visitor_stats().
+create table if not exists public.site_visits (
+  id      bigint generated always as identity primary key,
+  visitor text   not null,
+  at      timestamptz not null default now()
+);
+alter table public.site_visits enable row level security;
+drop policy if exists "add site_visits" on public.site_visits;
+create policy "add site_visits" on public.site_visits for insert to anon with check (length(visitor) between 8 and 60);
+grant insert on public.site_visits to anon;
+
+create or replace function public.visitor_stats() returns json
+language sql security definer set search_path = public as $$
+  select json_build_object('visitors', count(distinct visitor), 'views', count(*)) from public.site_visits;
+$$;
+revoke all on function public.visitor_stats() from public;
+grant execute on function public.visitor_stats() to anon;
